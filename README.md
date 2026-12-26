@@ -1,4 +1,4 @@
-# fragcade: Doom and Quake on the My Arcade Micro Player Max
+# It runs Quake: Doom and Quake on the My Arcade Micro Player Max
 
 <img src="docs/quake.jpg" alt="Quake starting up on the Namco Micro Player Max cabinet" width="400">
 
