@@ -1,0 +1,15 @@
+# sources, game data and build output are fetched or built locally
+/doom/src/
+/doom/build/
+/quake/src/
+/quake/dl/
+/quake/build/
+# never publish firmware dumps, card images, ROMs or game data
+*.img
+*.bin
+*.wad
+*.pak
+*.zip
+*.bmp
+*.log
+__pycache__/
