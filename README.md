@@ -1,5 +1,7 @@
 # fragcade: Doom and Quake on the My Arcade Micro Player Max
 
+<img src="docs/quake.jpg" alt="Quake starting up on the Namco Micro Player Max cabinet" width="400">
+
 Native ports of Doom and Quake for the My Arcade Micro Player Max (tested on model DGUNL-7200, the Namco cabinet).
 The console boots Linux from internal flash but runs its emulator from an unsigned microSD card, so everything here
 lives on a **cloned card**. Nothing is written to internal flash. To go back to stock, put the original card back in.
