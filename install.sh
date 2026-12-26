@@ -16,7 +16,7 @@ fi
 
 if [ ! -f "$CARD/quake/id1/pak0.pak" ]; then
     free=$(df --output=avail -k "$CARD" | tail -1)
-    [ "$free" -gt 26500 ] || [ -f "$CARD/doom/doom1.wad" ] && [ "$free" -gt 20500 ] || die "not enough free space on the card"
+    [ "$free" -gt 25500 ] || [ -f "$CARD/doom/doom1.wad" ] && [ "$free" -gt 20500 ] || die "not enough free space on the card"
 fi
 
 if [ ! -f "$F/real/fbneo" ]; then

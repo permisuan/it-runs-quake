@@ -32,16 +32,42 @@ Two menu entries are taken over: **Pac & Pal starts Doom** and **Dangerous Seed 
 
 Needs Linux, `git`, `curl`, and `podman` or `docker`. Python with Pillow is optional and relabels the menu.
 
-1. Clone the original card to a spare microSD and check that the clone boots the stock games.
+1. Clone the original card to a spare microSD. **`dd` erases whatever it writes to**, so run `lsblk` after every card
+   swap and replace `sdX` with the card you mean. Keep the image outside this repository.
+
+   With the **original** in the reader, read it and verify the image:
+   ```
+   lsblk -o NAME,SIZE,MODEL,LABEL,MOUNTPOINTS
+   udisksctl unmount -b /dev/sdX1      # if it was mounted automatically
+   sudo dd if=/dev/sdX of="$HOME/card.img" bs=1M conv=excl status=progress
+   sudo cmp /dev/sdX "$HOME/card.img" && echo OK
+   ```
+   Swap in the **spare**, run `lsblk` again, unmount any of its partitions, then write and verify it:
+   ```
+   sudo flock /dev/sdX sh -c 'dd if="$1" of=/dev/sdX bs=1M oflag=direct conv=fsync status=progress &&
+     blockdev --flushbufs /dev/sdX && cmp -n "$(stat -c %s "$1")" /dev/sdX "$1" && echo OK' sh "$HOME/card.img"
+   ```
+   Both must print `OK`. Check that the clone boots the stock games before going on.
 2. Build. This downloads the sources, the Doom shareware WAD and the Quake shareware data:
    ```
    ./build.sh
    ```
-3. Mount the **clone** and install onto it. The clone's partition needs about 26 MB free:
+3. Mount the **clone** and install onto it. The clone's partition needs about 26 MB free, which a stock card has:
    ```
+   udisksctl mount -b /dev/sdX1        # prints the mount path
    ./install.sh /path/to/mounted/card
    ```
-4. Unmount the card, put it in the console, and pick Pac & Pal or Dangerous Seed.
+   The installer asks you to type `CLONE` to confirm that this is not the original card. Try it without `sudo` first:
+   the files on the card belong to user ID 1000, so you may need `sudo` if yours (`id -u`) is different.
+
+   Without Pillow the games still install, but the menu keeps the names Pac & Pal and Dangerous Seed. To get the DOOM
+   and QUAKE labels, install Pillow in a virtual environment and run the installer from the same shell. It is safe to
+   run again:
+   ```
+   python3 -m venv ~/pillow-venv && . ~/pillow-venv/bin/activate && pip install Pillow
+   ```
+4. Unmount the card with `udisksctl unmount -b /dev/sdX1`, put it in the console, and pick Pac & Pal (DOOM) or
+   Dangerous Seed (QUAKE).
 
 To remove it, move `emus/fbneo/real/fbneo` back to `emus/fbneo/fbneo`, or re-clone the card.
 
@@ -58,7 +84,8 @@ To remove it, move `emus/fbneo/real/fbneo` back to `emus/fbneo/fbneo`, or re-clo
 | 2P START | Score | |
 
 Doom's button map is in [`doomgeneric_namco.c`](doom/doomgeneric_namco.c). Each game writes a log next to its
-program on the card, including its frame rate.
+program on the card, including its frame rate: `doom/doom.log` and `quake/quake.log`. The previous run is kept as
+`.log.1`. Quit the game and wait about 30 seconds before switching off, or the log may be empty.
 
 ## How it works
 
